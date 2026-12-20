@@ -95,13 +95,12 @@
 
   // light and dark
   var root = document.documentElement;
-  try { var th = localStorage.getItem("rcpp.theme"); if (th) root.setAttribute("data-theme", th); } catch (e) {}
+  // light is the default; dark only when chosen (kept under a new key, so an old choice does not carry over)
+  try { var th = localStorage.getItem("rcpp.look"); if (th) root.setAttribute("data-theme", th); } catch (e) {}
   window.toggleTheme = function () {
-    var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? false : true;
-    var cur = root.getAttribute("data-theme") || (dark ? "dark" : "light");
-    var next = cur === "dark" ? "light" : "dark";
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
-    try { localStorage.setItem("rcpp.theme", next); } catch (e) {}
+    try { localStorage.setItem("rcpp.look", next); } catch (e) {}
   };
 
   refresh();

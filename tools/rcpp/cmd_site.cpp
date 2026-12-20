@@ -389,7 +389,7 @@ std::string lesson_ids(const Phase& p) {
 
 // The page frame: the bar along the top, the content, the footer.
 std::string page(const Site& site, const std::string& title, const std::string& description, const std::string& up,
-                 const std::string& active, const std::string& body, bool narrow) {
+                 const std::string& active, const std::string& body, bool narrow, const std::string& hero = "") {
   std::ostringstream o;
   o << "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
     << "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
@@ -397,20 +397,23 @@ std::string page(const Site& site, const std::string& title, const std::string& 
     << "<meta name=\"description\" content=\"" << html_escape(description) << "\">\n"
     << "<link rel=\"icon\" href=\"" << up << "assets/icon.svg\">\n"
     << "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n"
-    << "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400&display=swap\">\n"
+    << "<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap\">\n"
     << "<link rel=\"stylesheet\" href=\"" << up << "assets/style.css\">\n"
-    << "<script>try{var t=localStorage.getItem('rcpp.theme');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>\n"
+    << "<script>try{var t=localStorage.getItem('rcpp.look');if(t)document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>\n"
     << "</head>\n<body>\n<header class=\"top\"><div class=\"in\">"
-    << "<a class=\"brand\" href=\"" << up << "index.html\">robotics<b>cpp</b><span class=\"long\"> from scratch</span></a>"
+    << "<a class=\"brand\" href=\"" << up << "index.html\"><span class=\"mark\">rcpp</span><span class=\"name\">Robotics C++ from scratch</span></a>"
     << "<nav class=\"links\">";
-  const char* items[][2] = {{"roadmap", "Roadmap"}, {"playground", "Playground"}, {"atlas", "Failure Atlas"}, {"setup", "Setup"}};
-  for (const auto& it : items)
-    o << "<a href=\"" << up << it[0] << ".html\"" << (active == it[0] ? " class=\"on\"" : "") << ">" << it[1] << "</a>";
-  o << "<a href=\"" << site.repo_url << "\">GitHub</a></nav></div></header>\n"
+  const char* items[][3] = {{"roadmap", "Roadmap", ""}, {"playground", "Playground", "hide-s"}, {"atlas", "Failure Atlas", "hide-s"}, {"setup", "Setup", ""}};
+  for (const auto& it : items) {
+    std::string cls = std::string(it[2]) + (active == it[0] ? std::string(*it[2] ? " " : "") + "on" : "");
+    o << "<a href=\"" << up << it[0] << ".html\"" << (cls.empty() ? "" : " class=\"" + cls + "\"") << ">" << it[1] << "</a>";
+  }
+  o << "<a class=\"pill\" href=\"" << site.repo_url << "\">GitHub</a></nav></div></header>\n"
+    << hero
     << "<main" << (narrow ? " class=\"narrow\"" : "") << ">\n" << body << "\n</main>\n"
-    << "<footer class=\"bottom\"><div class=\"in\"><div><p class=\"serif\">Every lesson is code you write, and a test that says whether it works.</p>"
+    << "<footer class=\"bottom\"><div class=\"in\"><div><span class=\"mark small\">rcpp</span><p class=\"serif\">Every lesson is code you write, and a test that says whether it works.</p>"
     << "Free and open source. Clone it, build it, and run <code>rcpp start</code>. "
-    << "<button class=\"theme-btn\" onclick=\"toggleTheme()\">light / dark</button></div>"
+    << "<br><button class=\"theme-btn\" onclick=\"toggleTheme()\">Light / dark</button></div>"
     << "<div class=\"right\"><a href=\"" << site.repo_url << "\">The repository on GitHub</a> \xc2\xb7 <a href=\"" << up << "atlas.html\">Failure Atlas</a> \xc2\xb7 <a href=\"" << up << "setup.html\">Setup</a><br>"
     << "Made from the lesson files by <code>rcpp site</code>, so the pages cannot disagree with the course.<br>"
     << "Your progress is kept in this browser only.</div></div></footer>\n";
@@ -455,17 +458,31 @@ std::string quiz_html(const fs::path& quiz_file, const Links& links) {
 std::string home_page(const Site& s) {
   int minutes = 0;
   for (const Lesson* l : s.all) minutes += l->minutes;
-  std::ostringstream b;
-  b << "<p class=\"eyebrow\">Robotics in C++ \xc2\xb7 " << s.all.size() << " lessons \xc2\xb7 $0</p>\n"
-    << "<h1>Learn robotics in the language robots actually run on.</h1>\n"
+  const int lesson_count = static_cast<int>(s.all.size());
+  const std::string first = s.all.empty() ? "roadmap.html" : "l/" + s.all.front()->id + ".html";
+
+  // the opening band: ink, full width, with the loop every lesson runs
+  std::ostringstream h;
+  h << "<section class=\"hero\"><div class=\"in\"><div>"
+    << "<p class=\"eyebrow\">Robotics in C++ \xc2\xb7 " << lesson_count << " lessons \xc2\xb7 free</p>\n"
+    << "<h1>Learn robotics in the language robots run on.</h1>\n"
     << "<p class=\"lede\">From your first compiled program to arms, ground vehicles, legged robots and robots that learn. "
     << "Every lesson is real C++ you write yourself, and a test suite that tells you when it works. No GPU, no robot, no fee.</p>\n"
-    << "<div class=\"doors\">"
-    << "<a class=\"door\" href=\"" << (s.all.empty() ? "roadmap.html" : "l/" + s.all.front()->id + ".html") << "\"><div class=\"small\">start at phase 0</div>"
-    << "<div class=\"big\">I'm starting from zero \xe2\x86\x92</div><p>Install a compiler, build, and make a robot move in the terminal in the first hour.</p></a>"
-    << "<a class=\"door paper\" href=\"start.html\"><div class=\"small\">2-minute self-check</div>"
-    << "<div class=\"big\">I already code \xe2\x86\x92</div><p>Tick what you can already do, and it tells you which phase to start at.</p></a></div>\n";
-  int lesson_count = static_cast<int>(s.all.size());
+    << "<div class=\"cta\"><a class=\"btn\" href=\"" << first << "\">Start from zero \xe2\x86\x92</a>"
+    << "<a class=\"btn ghost\" href=\"start.html\">I already code: find my phase</a></div></div>\n"
+    << "<div><div class=\"term\"><div class=\"bar3\"><i></i><i></i><i></i></div><pre><code>"
+    << "<span class=\"c\">$</span> rcpp verify 13-02\n"
+    << "  <span class=\"no\">FAIL</span>  the elbow angle comes back from the hand's position\n"
+    << "        expected q2 = 1.047, got 0.000\n"
+    << "<span class=\"c\">$</span> <span class=\"c\"># ...write the inverse kinematics...</span>\n"
+    << "<span class=\"c\">$</span> rcpp verify 13-02\n"
+    << "  <span class=\"ok\">pass</span>  the elbow angle comes back from the hand's position\n"
+    << "  <span class=\"ok\">pass</span>  a point out of reach is refused, not stretched toward\n"
+    << "  <span class=\"ok\">passed</span>  13-02, next: rcpp next</code></pre></div>"
+    << "<p class=\"note\">An illustration of the loop; each lesson's page shows its own tests.</p></div>"
+    << "</div></section>\n";
+
+  std::ostringstream b;
   b << "<div class=\"stats\">"
     << "<div><b>" << lesson_count << "</b><span>lessons, each with tests</span></div>"
     << "<div><b>" << s.catalog->phases.size() << "</b><span>phases in ten tracks</span></div>"
@@ -480,8 +497,9 @@ std::string home_page(const Site& s) {
   // the path
   std::string all_ids;
   for (const Lesson* l : s.all) all_ids += l->id + " ";
-  b << "<div class=\"path-head\"><h2 class=\"serif\" style=\"margin:0\">The path</h2>"
-    << "<div class=\"prog\" data-progress=\"" << all_ids << "\"><div class=\"progress-head\"><span>your progress</span><span class=\"count\">0/" << lesson_count
+  b << "<p class=\"label\" style=\"margin-top:88px\">The path</p>\n"
+    << "<div class=\"path-head\"><h2 class=\"serif\" style=\"margin:0\">Ten tracks, from a first program to robots that learn.</h2>"
+    << "<div class=\"prog\" data-progress=\"" << all_ids << "\"><div class=\"progress-head\"><span>Your progress</span><span class=\"count\">0/" << lesson_count
     << "</span></div><div class=\"bar\"><i></i></div></div></div>\n<div class=\"track\">\n";
   int k = 0;
   for (const Track& t : kTracks) {
@@ -503,46 +521,41 @@ std::string home_page(const Site& s) {
   }
   b << "</div>\n";
 
-  // the argument
-  b << "<div class=\"two\"><div><h2 class=\"serif\">Robotics is learned by building it, and the building is in C++.</h2>"
-    << "<p class=\"dim\">Robot software is written in C++ where it has to be fast, predictable and close to the hardware: drivers, control loops, planners, the cores of ROS 2 and of the simulators. "
+  // the argument, on a night band
+  b << "<section class=\"band night\"><div class=\"two\"><div><p class=\"eyebrow\">Why C++</p>"
+    << "<h2 class=\"serif\">Robotics is learned by building it, and the building is in C++.</h2>"
+    << "<p>Robot software is written in C++ where it has to be fast, predictable and close to the hardware: drivers, control loops, planners, the cores of ROS 2 and of the simulators. "
     << "This course teaches the language and the robotics together, on one robot problem after another, and checks every step with tests on four toolchains, Windows included.</p></div>"
-    << "<ul class=\"cross\">"
+    << "<div><p class=\"label\" style=\"margin-top:0\">What usually happens instead</p><ul class=\"cross\">"
     << "<li>Watch a lecture on kinematics, nod along, and never compute a Jacobian yourself.</li>"
     << "<li>Learn C++ from a book with no robot in it, and robotics from a course with no C++ in it.</li>"
     << "<li>Copy a tutorial that worked for its author, and spend the evening on an error it never mentioned.</li>"
-    << "</ul></div>\n";
+    << "</ul></div></div></section>\n";
 
   // how a lesson works
-  b << "<p class=\"label\" style=\"margin-top:72px\">How every lesson works</p>\n"
+  b << "<p class=\"label\" style=\"margin-top:88px\">How every lesson works</p>\n"
+    << "<h2 class=\"serif\">Read it, write it, let the tests judge it.</h2>\n"
     << "<div class=\"steps\"><div><b>Read the problem</b><p>Each lesson starts from a robot problem, explains the idea, and quotes the numbers its own tests measured.</p></div>"
     << "<div><b>Write the code</b><p>Your part is marked <code>TODO</code> in the lesson's <code>exercise/solution.hpp</code>. The rest is already there, so you write the part that matters.</p></div>"
-    << "<div><b>Let the tests judge it</b><p><code>rcpp verify</code> builds your code and runs the lesson's real tests. Green means it works; red names the test and the numbers.</p></div></div>\n"
-    << "<div class=\"term\"><div class=\"bar3\"><i></i><i></i><i></i></div><pre><code>"
-    << "<span class=\"c\">$</span> rcpp verify 13-02\n"
-    << "  <span class=\"no\">FAIL</span>  the elbow angle comes back from the hand's position\n"
-    << "        expected q2 = 1.047, got 0.000\n"
-    << "<span class=\"c\">$</span> <span class=\"c\"># ...write the inverse kinematics...</span>\n"
-    << "<span class=\"c\">$</span> rcpp verify 13-02\n"
-    << "  <span class=\"ok\">pass</span>  the elbow angle comes back from the hand's position\n"
-    << "  <span class=\"ok\">pass</span>  a point out of reach is refused, not stretched toward\n"
-    << "  <span class=\"ok\">passed</span>  13-02, next: rcpp next</code></pre></div>\n"
-    << "<p class=\"dim\" style=\"font-size:14px\">An illustration of the loop; each lesson's page shows its own tests.</p>\n";
+    << "<div><b>Let the tests judge it</b><p><code>rcpp verify</code> builds your code and runs the lesson's real tests. Green means it works; red names the test and the numbers.</p></div></div>\n";
+
+  b << "<section class=\"band amber\"><p class=\"eyebrow\">What we believe</p>"
+    << "<p class=\"quote\">You do not understand a controller until you have written one, watched it fail a test, and made it pass.</p></section>\n";
 
   // what is different
-  b << "<p class=\"label\" style=\"margin-top:60px\">What you get that a playlist cannot give you</p>\n<div class=\"cards four\">"
-    << "<div class=\"card\"><div class=\"k\">tested</div><div class=\"h\">Code that compiles everywhere</div><p>Every lesson builds and passes its tests on GCC, Clang and MSVC, under the sanitizers, on every change.</p></div>"
-    << "<div class=\"card\"><div class=\"k\">honest</div><div class=\"h\">Numbers that are measured</div><p>Every figure on a page is printed by the lesson's own test and pinned there, so the text cannot drift from the code.</p></div>"
-    << "<div class=\"card\"><div class=\"k\">kind to mistakes</div><div class=\"h\">An atlas of errors</div><p>" << s.atlas->entries.size()
+  b << "<p class=\"label\" style=\"margin-top:88px\">What you get that a playlist cannot give you</p>\n<div class=\"cards four\">"
+    << "<div class=\"card\"><div class=\"k\">Tested</div><div class=\"h\">Code that compiles everywhere</div><p>Every lesson builds and passes its tests on GCC, Clang and MSVC, under the sanitizers, on every change.</p></div>"
+    << "<div class=\"card\"><div class=\"k\">Honest</div><div class=\"h\">Numbers that are measured</div><p>Every figure on a page is printed by the lesson's own test and pinned there, so the text cannot drift from the code.</p></div>"
+    << "<div class=\"card\"><div class=\"k\">Kind to mistakes</div><div class=\"h\">An atlas of errors</div><p>" << s.atlas->entries.size()
     << " entries: what you see, why it happens, and the fix, each linked to the lesson that teaches it.</p></div>"
-    << "<div class=\"card\"><div class=\"k\">yours</div><div class=\"h\">A library you built</div><p>What you write graduates into <code>librc</code>, a robotics library in plain C++ that the later lessons use.</p></div></div>\n";
+    << "<div class=\"card\"><div class=\"k\">Yours</div><div class=\"h\">A library you built</div><p>What you write graduates into <code>librc</code>, a robotics library in plain C++ that the later lessons use.</p></div></div>\n";
 
-  b << "<div class=\"box hot\" style=\"margin-top:56px\"><p class=\"k\">Start in five minutes</p>"
+  b << "<div class=\"box hot\" style=\"margin-top:72px\"><p class=\"k\">Start in five minutes</p>"
     << "<pre><code>git clone " << s.repo_url << ".git\ncd robotics-cpp-from-scratch\ncmake --preset default\ncmake --build build/default --target rcpp\n./build/default/bin/rcpp doctor     # checks your machine, prints the fix for anything missing\n./build/default/bin/rcpp start      # opens lesson 00-01</code></pre>"
     << "<a class=\"btn\" href=\"setup.html\">Setup for Linux, Windows and macOS \xe2\x86\x92</a></div>\n";
   return page(s, "Robotics C++ From Scratch: learn robotics in the language robots run on",
               "A free course in robotics and C++: " + std::to_string(lesson_count) + " lessons of code you write yourself, each checked by tests, from a first program to arms, vehicles, legged robots and robots that learn.",
-              "", "", b.str(), false);
+              "", "", b.str(), false, h.str());
 }
 
 std::string roadmap_page(const Site& s) {
@@ -806,9 +819,9 @@ std::string setup_page(const Site& s) {
 }
 
 const char* kIcon =
-    "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"7\" fill=\"#121110\"/>"
-    "<path d=\"M8 23 L14 13 L22 10\" stroke=\"#eeeae2\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
-    "<circle cx=\"8\" cy=\"23\" r=\"2.6\" fill=\"#f2804a\"/><circle cx=\"14\" cy=\"13\" r=\"2.6\" fill=\"#f2804a\"/></svg>\n";
+    "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\"><rect width=\"32\" height=\"32\" rx=\"8\" fill=\"#0d111c\"/>"
+    "<path d=\"M8 23 L14 13 L22 10\" stroke=\"#f5f3ee\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>"
+    "<circle cx=\"8\" cy=\"23\" r=\"2.8\" fill=\"#f5a524\"/><circle cx=\"14\" cy=\"13\" r=\"2.8\" fill=\"#f5a524\"/></svg>\n";
 
 }  // namespace
 
