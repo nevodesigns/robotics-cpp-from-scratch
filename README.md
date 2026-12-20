@@ -8,6 +8,8 @@
 No Python detour. No framework magic. No lesson that does not compile in
 continuous integration on the machine you actually own.
 
+**Read the course online:** [nevodesigns.github.io/robotics-cpp-from-scratch](https://nevodesigns.github.io/robotics-cpp-from-scratch/)
+
 ## Status
 
 The original plan is built: all 22 phases (00 to 21), 320 lessons. Of the milestones in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), M1 and M3 are reached as stated; M2 is reached except for the Qt WebAssembly demos, which were not built; M4 is reached in simulation and on a bench emulator, and the same binary has never been run on a real board (this repository has no hardware and no cross compiler in its continuous integration, and each lesson that touches either says so); M5 has its capstones, and the tutor skills it names were not built. A hardening pass followed the last phase.
@@ -106,7 +108,9 @@ anything missing, for your operating system. When it says you are ready:
 
 ### Reading the course in a web browser
 
-If you would rather read the lessons in a web browser than open markdown files, the course can write itself out as web pages. From the top folder of the course:
+The course is online at [nevodesigns.github.io/robotics-cpp-from-scratch](https://nevodesigns.github.io/robotics-cpp-from-scratch/). It is rebuilt and published on every push to `main` by [.github/workflows/pages.yml](.github/workflows/pages.yml). Quizzes, ticks, the self-check, the atlas search and the playgrounds all work there, and ticks are kept in your own browser.
+
+To read it offline, or with your passed lessons marked, the course can write itself out as web pages on your machine. From the top folder of the course:
 
 ```bash
 cd robotics-cpp-from-scratch
