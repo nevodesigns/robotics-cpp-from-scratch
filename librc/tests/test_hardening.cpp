@@ -1,4 +1,4 @@
-// Tests of the library itself, not of a lesson: the three fixes of the hardening pass that follows phase 21 (docs/BUILD-LOG.md, "Hardening pass").
+// Tests of the library itself, not of a lesson: the three fixes of the hardening pass that follows phase 21.
 // Each test says what the header did before the fix, from a run of the old header, and what it does now.
 
 #include <rc/test/rc_test.hpp>

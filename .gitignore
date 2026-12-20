@@ -12,3 +12,8 @@ catalog.json
 .idea/
 .rcpp-progress.json
 /site/
+
+# working notes, kept on the build machine only
+/docs/PROGRESS.md
+/docs/BUILD-LOG.md
+/docs/SPECIALISATION-PLAN.md

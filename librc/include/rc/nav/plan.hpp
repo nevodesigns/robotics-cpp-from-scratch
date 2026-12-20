@@ -71,7 +71,7 @@ struct PlanOptions {
   bool allow_diagonal = true;
   Guess guess = Guess::octile;
   // May a diagonal step go between two cells that are walls, touching only at their corners? On a grid the step is legal, and a robot with any width cannot make it. Hardened after phase 21
-  // (docs/BUILD-LOG.md, "Hardening pass"): with false, a diagonal step is refused if either of the two cells beside it is a wall. It stays true by default so that every number measured
+  // (the hardening pass after phase 21): with false, a diagonal step is refused if either of the two cells beside it is a wall. It stays true by default so that every number measured
   // with the planner is the same; a map inflated by the robot's radius never has a gap that narrow, and one that is not should set this to false.
   bool allow_corner_cutting = true;
 };

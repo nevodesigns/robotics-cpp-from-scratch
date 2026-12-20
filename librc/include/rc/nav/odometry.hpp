@@ -43,7 +43,7 @@ namespace nav {
 // every method that does correct it corrects this.
 // How a step of the wheels is turned into a move of the pose. start_heading is the original: the whole step is taken along the heading at the START of the step, which is exact for a straight
 // step and wrong by an amount that goes with the size of the turn in each step. midpoint takes it along the heading halfway through the step, and arc along the exact circle the two wheels
-// describe. Hardened after phase 21 (docs/BUILD-LOG.md, "Hardening pass"): over a half circle of radius 1 m start_heading was 0.20, 0.10 and 0.05 m out at 0.2, 0.1 and 0.05 rad a step.
+// describe. Hardened after phase 21: over a half circle of radius 1 m start_heading was 0.20, 0.10 and 0.05 m out at 0.2, 0.1 and 0.05 rad a step.
 // It stays the default so that every number measured with it is the same.
 enum class Integration { start_heading, midpoint, arc };
 

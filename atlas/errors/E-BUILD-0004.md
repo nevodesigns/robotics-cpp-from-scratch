@@ -56,7 +56,7 @@ code as well, which in the phase 02 lessons that teach allocation pairing is
 exactly the wrong trade. The fix is a written ledger:
 
 ```
-docs/PROGRESS.md, "Known warnings":
+docs/PLATFORMS.md, "Known warnings":
   51 of -Wmismatched-new-delete, from rc/test/leak_check.hpp ...
    1 of -Wstringop-overread, inside <bits/stl_algobase.h> on gcc 11 ...
 ```

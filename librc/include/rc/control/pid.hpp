@@ -8,7 +8,7 @@
 // taken on the measurement rather than on the error so that changing the
 // setpoint does not jolt the actuator.
 //
-// Hardened after phase 21 (see docs/BUILD-LOG.md, "Hardening pass"). A gain or a limit that is not a number, or limits with the minimum above the maximum, make the
+// Hardened after phase 21. A gain or a limit that is not a number, or limits with the minimum above the maximum, make the
 // controller invalid: valid() is false and update() gives 0, where before a NaN gain gave NaN and inverted limits gave an inverted output (an error of +5 gave -1). A setpoint or
 // measurement that is not a number is rejected: update() returns the last output, leaves the integral and the derivative's memory alone and counts it in rejected_samples(),
 // where before one NaN measurement made the integral NaN and every later output NaN.
