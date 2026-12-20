@@ -1,0 +1,44 @@
+name: website
+
+# Builds the course's web pages with `rcpp site --public` and puts them on
+# GitHub Pages, on every push to main. The pages are made from the lesson
+# files, so the live site cannot disagree with the course.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: build the tool
+        run: |
+          sudo apt-get update && sudo apt-get install -y ninja-build
+          cmake -S . -B build -G Ninja -DRC_BUILD_LESSONS=OFF
+          cmake --build build --target rcpp
+      - name: make the pages
+        run: ./build/bin/rcpp site --public --out _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
